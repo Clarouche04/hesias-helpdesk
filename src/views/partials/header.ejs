@@ -1,0 +1,22 @@
+<!DOCTYPE html>
+<html lang="fr">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title><%= title %> - Hesias Helpdesk</title>
+  </head>
+  <body>
+    <nav>
+      <a href="/">Accueil</a>
+      <% if (locals.user) { %>
+        <span><%= locals.user.email %> (<%= locals.user.role %>)</span>
+        <!-- La déconnexion est un formulaire POST -->
+        <form action="/logout" method="post" style="display: inline">
+          <button type="submit">Déconnexion</button>
+        </form>
+      <% } else { %>
+        <a href="/login">Connexion</a>
+        <a href="/register">Inscription</a>
+      <% } %>
+    </nav>
+    <main>

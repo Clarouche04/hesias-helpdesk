@@ -1,0 +1,15 @@
+<%- include('partials/header') %>
+<h1>Connexion</h1>
+
+<!-- <%= %> échappe le HTML (protection XSS), <%- %> insère sans échapper (réservé aux includes) -->
+<% if (locals.error) { %>
+  <p role="alert"><%= locals.error %></p>
+<% } %>
+
+<form action="/login" method="post">
+  <label>Email <input type="email" name="email" value="<%= locals.email %>" required /></label>
+  <label>Mot de passe <input type="password" name="password" required /></label>
+  <button type="submit">Se connecter</button>
+</form>
+<p>Pas de compte ? <a href="/register">Inscrivez-vous</a></p>
+<%- include('partials/footer') %>

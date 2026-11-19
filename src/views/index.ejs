@@ -1,12 +1,8 @@
-<!-- <%= %> affiche la valeur en échappant le HTML (protection contre les injections XSS) -->
-<!DOCTYPE html>
-<html lang="fr">
-  <head>
-    <meta charset="UTF-8" />
-    <title><%= title %></title>
-  </head>
-  <body>
-    <h1><%= title %></h1>
-    <p>Le serveur fonctionne.</p>
-  </body>
-</html>
+<%- include('partials/header') %>
+<h1>Hesias Helpdesk</h1>
+<% if (locals.user) { %>
+  <p>Bonjour <%= locals.user.email %>.</p>
+<% } else { %>
+  <p>Connectez-vous pour ouvrir ou suivre un ticket.</p>
+<% } %>
+<%- include('partials/footer') %>

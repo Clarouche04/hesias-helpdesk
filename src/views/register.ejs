@@ -1,0 +1,14 @@
+<%- include('partials/header') %>
+<h1>Inscription</h1>
+
+<% if (locals.error) { %>
+  <p role="alert"><%= locals.error %></p>
+<% } %>
+
+<form action="/register" method="post">
+  <label>Email <input type="email" name="email" value="<%= locals.email %>" required /></label>
+  <label>Mot de passe (8 caractères minimum) <input type="password" name="password" minlength="8" required /></label>
+  <button type="submit">Créer mon compte</button>
+</form>
+<p>Déjà inscrit ? <a href="/login">Connectez-vous</a></p>
+<%- include('partials/footer') %>
