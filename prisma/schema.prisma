@@ -1,0 +1,81 @@
+generator client {
+  // Nouveau générateur de Prisma 7 : le client est généré dans votre code
+  provider = "prisma-client"
+  output   = "../src/generated/prisma"
+}
+
+datasource db {
+  // L'URL n'est plus ici, elle est dans prisma.config.ts
+  provider = "sqlite"
+}
+
+enum Role {
+  USER
+  TECH
+  ADMIN
+}
+
+enum Priority {
+  BASSE
+  NORMALE
+  HAUTE
+}
+
+enum Status {
+  OUVERT
+  EN_COURS
+  RESOLU
+  FERME
+}
+
+model User {
+  id           Int      @id @default(autoincrement())
+  email        String   @unique // unicité garantie par la base
+  passwordHash String // seulement le hash bcrypt, jamais le mot de passe
+  role         Role     @default(USER) // un nouveau compte est USER
+  createdAt    DateTime @default(now())
+
+  // Relations inverses : tickets écrits, tickets pris en charge, commentaires
+  tickets  Ticket[] @relation("TicketAuthor")
+  assigned Ticket[] @relation("TicketAssignee")
+  comments Comment[]
+}
+
+model Ticket {
+  id          Int      @id @default(autoincrement())
+  title       String
+  description String
+  priority    Priority @default(NORMALE)
+  status      Status   @default(OUVERT)
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt // mis à jour automatiquement par Prisma
+
+  // Auteur : si le compte est supprimé, ses tickets le sont aussi (Cascade)
+  authorId Int
+  author   User @relation("TicketAuthor", fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Technicien assigné (facultatif) : si son compte est supprimé, le ticket reste, sans assigné
+  assigneeId Int?
+  assignee   User? @relation("TicketAssignee", fields: [assigneeId], references: [id], onDelete: SetNull)
+
+  comments Comment[]
+
+  // Index pour accélérer le filtre par statut et la liste d'un utilisateur
+  @@index([authorId, status])
+  @@index([status])
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+  createdAt DateTime @default(now())
+
+  authorId Int
+  author   User @relation(fields: [authorId], references: [id], onDelete: Cascade)
+
+  // Si le ticket est supprimé, ses commentaires aussi
+  ticketId Int
+  ticket   Ticket @relation(fields: [ticketId], references: [id], onDelete: Cascade)
+
+  @@index([ticketId])
+}
