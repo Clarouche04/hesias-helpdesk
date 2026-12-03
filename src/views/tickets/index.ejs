@@ -1,0 +1,43 @@
+<%- include('../partials/header') %>
+<h1>Tickets</h1>
+
+<!-- Filtre par statut : un formulaire GET, le choix apparaît dans l'URL (?status=...) -->
+<form action="/tickets" method="get">
+  <label>
+    Statut
+    <select name="status">
+      <option value="">Tous</option>
+      <% ['OUVERT', 'EN_COURS', 'RESOLU', 'FERME'].forEach((s) => { %>
+        <option value="<%= s %>" <%= status === s ? 'selected' : '' %>><%= s %></option>
+      <% }) %>
+    </select>
+  </label>
+  <button type="submit">Filtrer</button>
+</form>
+
+<% if (tickets.length === 0) { %>
+  <p>Aucun ticket.</p>
+<% } else { %>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th><th>Titre</th><th>Priorité</th><th>Statut</th>
+        <th>Assigné à</th><th>Commentaires</th><th>Créé le</th>
+      </tr>
+    </thead>
+    <tbody>
+      <% tickets.forEach((t) => { %>
+        <tr>
+          <td><%= t.id %></td>
+          <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
+          <td><%= t.priority %></td>
+          <td><%= t.status %></td>
+          <td><%= t.assignee ? t.assignee.email : '-' %></td>
+          <td><%= t._count.comments %></td>
+          <td><%= t.createdAt.toLocaleString('fr-FR') %></td>
+        </tr>
+      <% }) %>
+    </tbody>
+  </table>
+<% } %>
+<%- include('../partials/footer') %>

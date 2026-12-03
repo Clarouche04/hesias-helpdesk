@@ -24,6 +24,10 @@ async function main() {
   const tech = await prisma.user.create({
     data: { email: 'tech@hesias.fr', passwordHash, role: Role.TECH },
   })
+  // Second technicien : sert à tester qu'on ne reprend pas le ticket d'un autre
+  const tech2 = await prisma.user.create({
+    data: { email: 'tech2@hesias.fr', passwordHash, role: Role.TECH },
+  })
   const alice = await prisma.user.create({
     data: { email: 'alice@hesias.fr', passwordHash, role: Role.USER },
   })

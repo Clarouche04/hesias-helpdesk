@@ -1,0 +1,224 @@
+/* ==============================
+   BASE
+============================== */
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  font-family: system-ui, sans-serif;
+  max-width: 1100px;
+  margin: 0 auto;
+  padding: 16px;
+  color: #222;
+  background: #f8fafc;
+}
+
+/* ==============================
+   NAVIGATION
+============================== */
+
+nav {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  justify-content: space-between;
+  align-items: center;
+  padding-bottom: 16px;
+  margin-bottom: 32px;
+  border-bottom: 1px solid #ddd;
+}
+
+nav a {
+  color: #0f6b6b;
+  text-decoration: none;
+  font-weight: 600;
+}
+
+nav a:hover {
+  text-decoration: underline;
+}
+
+nav span {
+  color: #555;
+  font-size: 0.9rem;
+}
+
+nav form {
+  display: inline;
+}
+
+/* ==============================
+   TITRES
+============================== */
+
+h1 {
+  color: #0f6b6b;
+  font-size: 1.8rem;
+  margin-bottom: 20px;
+}
+
+h2 {
+  font-size: 1.3rem;
+  margin-top: 24px;
+}
+
+/* ==============================
+   FORMULAIRES
+============================== */
+
+input,
+textarea,
+select {
+  width: 100%;
+  padding: 10px;
+  font-family: inherit;
+  font-size: 1rem;
+  border: 1px solid #ccc;
+  border-radius: 6px;
+  background: white;
+}
+
+textarea {
+  min-height: 120px;
+  resize: vertical;
+}
+
+input:focus,
+textarea:focus,
+select:focus {
+  outline: 2px solid #0f6b6b;
+  border-color: #0f6b6b;
+}
+
+label {
+  display: block;
+  margin-bottom: 6px;
+  font-weight: 600;
+}
+
+/* ==============================
+   BOUTONS
+============================== */
+
+button {
+  background: #0f6b6b;
+  color: white;
+  border: 0;
+  border-radius: 6px;
+  padding: 10px 16px;
+  font-size: 1rem;
+  cursor: pointer;
+}
+
+button:hover {
+  background: #0b5555;
+}
+
+button.danger {
+  background: #b42318;
+  padding: 6px 10px;
+}
+
+button.danger:hover {
+  background: #8f1c13;
+}
+
+/* ==============================
+   CONTENU
+============================== */
+
+main {
+  width: 100%;
+}
+
+section,
+.card {
+  background: white;
+  border: 1px solid #e5e7eb;
+  border-radius: 8px;
+  padding: 20px;
+  margin-bottom: 20px;
+}
+
+/* ==============================
+   TABLEAUX
+============================== */
+
+table {
+  width: 100%;
+  border-collapse: collapse;
+  margin-top: 24px;
+  background: white;
+}
+
+th,
+td {
+  text-align: left;
+  padding: 10px;
+  border-bottom: 1px solid #ddd;
+}
+
+th {
+  color: #0f6b6b;
+  background: #f0f7f7;
+}
+
+tr:hover {
+  background: #f8fafc;
+}
+
+/* ==============================
+   MESSAGES
+============================== */
+
+.error {
+  color: #b42318;
+}
+
+.flash {
+  background: #fff3cd;
+  padding: 12px;
+  border-radius: 6px;
+  margin-bottom: 16px;
+}
+
+/* ==============================
+   RESPONSIVE
+============================== */
+
+@media (max-width: 600px) {
+  body {
+    padding: 12px;
+  }
+
+  nav {
+    align-items: flex-start;
+    flex-direction: column;
+  }
+
+  table {
+    display: block;
+    overflow-x: auto;
+  }
+}
+
+.logo {
+  font-size: 1.6rem;
+  font-weight: bold;
+  color: #0f6b6b;
+  text-decoration: none;
+}
+
+.nav-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 16px;
+}
+
+.user-info {
+  font-size: 0.9rem;
+  color: #555;
+}

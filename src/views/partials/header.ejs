@@ -4,19 +4,34 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <title><%= title %> - Hesias Helpdesk</title>
+    <link rel="stylesheet" href="/styles/style.css" />
   </head>
   <body>
-    <nav>
-      <a href="/">Accueil</a>
-      <% if (locals.user) { %>
-        <span><%= locals.user.email %> (<%= locals.user.role %>)</span>
-        <!-- La déconnexion est un formulaire POST -->
-        <form action="/logout" method="post" style="display: inline">
-          <button type="submit">Déconnexion</button>
-        </form>
-      <% } else { %>
-        <a href="/login">Connexion</a>
-        <a href="/register">Inscription</a>
-      <% } %>
-    </nav>
+
+<nav>
+  <a href="/" class="logo">Hesias Helpdesk</a>
+
+  <div class="nav-links">
+    <a href="/">Accueil</a>
+
+    <% if (locals.user) { %>
+      <!-- Liens visibles seulement une fois connecté -->
+      <a href="/tickets">Tickets</a>
+      <a href="/tickets/new">Nouveau ticket</a>
+
+      <span class="user-info">
+        <%= locals.user.email %>
+        (<%= locals.user.role %>)
+      </span>
+
+      <form action="/logout" method="post">
+        <button type="submit">Déconnexion</button>
+      </form>
+    <% } else { %>
+      <a href="/login">Connexion</a>
+      <a href="/register">Inscription</a>
+    <% } %>
+  </div>
+</nav>
+
     <main>

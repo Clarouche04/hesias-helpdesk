@@ -1,0 +1,24 @@
+<%- include('../partials/header') %>
+<h1>Nouveau ticket</h1>
+
+<% if (locals.error) { %>
+  <p role="alert"><%= locals.error %></p>
+<% } %>
+
+<form action="/tickets" method="post">
+  <label>Titre
+    <input type="text" name="title" value="<%= values.title || '' %>" maxlength="120" required />
+  </label>
+  <label>Description
+    <textarea name="description" rows="6" maxlength="5000" required><%= values.description || '' %></textarea>
+  </label>
+  <label>Priorité
+    <select name="priority">
+      <% ['BASSE', 'NORMALE', 'HAUTE'].forEach((p) => { %>
+        <option value="<%= p %>" <%= (values.priority || 'NORMALE') === p ? 'selected' : '' %>><%= p %></option>
+      <% }) %>
+    </select>
+  </label>
+  <button type="submit">Ouvrir le ticket</button>
+</form>
+<%- include('../partials/footer') %>

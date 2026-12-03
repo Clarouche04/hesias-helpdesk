@@ -74,3 +74,9 @@ export function requireRole(...roles: Role[]) {
     next()
   }
 }
+
+// Renvoie l'utilisateur connecté, ou lève une 401 (ne devrait jamais arriver derrière un garde)
+export function getUser(req: Request) {
+  if (!req.user) throw new UnauthorizedError()
+  return req.user
+}
