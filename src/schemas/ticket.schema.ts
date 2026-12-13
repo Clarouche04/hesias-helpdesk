@@ -31,3 +31,9 @@ export const idParamSchema = z.object({
 })
 
 export type CreateTicketInput = z.infer<typeof createTicketSchema>
+// Corps de PATCH /api/tickets/:id : soit un changement de statut, soit une prise en charge.
+// strictObject refuse les champs en trop : on ne peut pas mélanger les deux actions.
+export const patchTicketSchema = z.union([
+  z.strictObject({ status: z.enum(Status) }),
+  z.strictObject({ assignee: z.literal('me') }),
+])

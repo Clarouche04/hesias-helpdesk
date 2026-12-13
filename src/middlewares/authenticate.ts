@@ -59,10 +59,14 @@ export function requirePageAuth(
 // Pour l'API : pas connecté, erreur 401 (renvoyée en JSON par le middleware d'erreur)
 export function requireApiAuth(
   req: Request,
-  _res: Response,
+  res: Response,
   next: NextFunction,
 ) {
-  if (!req.user) throw new UnauthorizedError()
+  if (!req.user) {
+    // Obligatoire dans une réponse 401 (RFC 9110) : indique comment s'authentifier
+    res.setHeader('WWW-Authenticate', 'Bearer')
+    throw new UnauthorizedError()
+  }
   next()
 }
 

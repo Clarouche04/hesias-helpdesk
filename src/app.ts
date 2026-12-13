@@ -8,6 +8,7 @@ import { loadUser } from './middlewares/authenticate.ts'
 import { errorHandler, notFound } from './middlewares/error.ts'
 import { authRouter } from './routes/auth.routes.ts'
 import { ticketRouter } from './routes/ticket.routes.ts'
+import { apiRouter } from './routes/api.routes.ts'
 
 export const app = express()
 
@@ -33,7 +34,7 @@ app.get('/', (req, res) => {
 app.use(authRouter)
 app.use(ticketRouter) // après authRouter, avant notFound
 
-app.use(authRouter)
+app.use('/api', apiRouter)
 
 // Toujours en dernier : d'abord la 404, puis le gestionnaire d'erreurs
 app.use(notFound)
