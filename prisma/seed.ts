@@ -34,6 +34,10 @@ async function main() {
   const bob = await prisma.user.create({
     data: { email: 'bob@hesias.fr', passwordHash, role: Role.USER },
   })
+
+  const test = await prisma.user.create({
+    data: { email: 'test@hesias.fr', passwordHash, role: Role.USER },
+  })
   // Ticket OUVERT, non assigné : apparaît en premier dans la liste des techniciens
   const t1 = await prisma.ticket.create({
     data: {

@@ -1,0 +1,46 @@
+<%- include('../partials/header') %>
+<h1>Gestion des comptes</h1>
+
+<table>
+  <thead>
+    <tr>
+      <th>#</th><th>Email</th><th>Rôle</th><th>Tickets</th><th>Créé le</th><th>Actions</th>
+    </tr>
+  </thead>
+  <tbody>
+    <% users.forEach((u) => { %>
+      <tr>
+        <td><%= u.id %></td>
+        <td><%= u.email %><%= u.id === locals.user.id ? ' (vous)' : '' %></td>
+        <td><%= u.role %></td>
+        <td><%= u._count.tickets %></td>
+        <td><%= u.createdAt.toLocaleString('fr-FR') %></td>
+        <td>
+          <% if (u.id === locals.user.id) { %>
+            <!-- Pas d'action sur son propre compte (la règle est aussi vérifiée côté serveur) -->
+            -
+          <% } else { %>
+            <form action="/admin/users/<%= u.id %>/role" method="post" style="display: inline">
+              <select name="role">
+                <% roles.forEach((r) => { %>
+                  <option value="<%= r %>" <%= u.role === r ? 'selected' : '' %>><%= r %></option>
+                <% }) %>
+              </select>
+              <button type="submit">Modifier</button>
+            </form>
+
+            <!-- Confirmation sans JavaScript : le bouton de suppression n'apparaît qu'après avoir ouvert le bloc -->
+            <details style="display: inline">
+              <summary>Supprimer</summary>
+              <p>Cela supprime aussi ses tickets et ses commentaires.</p>
+              <form action="/admin/users/<%= u.id %>/delete" method="post">
+                <button type="submit">Confirmer la suppression</button>
+              </form>
+            </details>
+          <% } %>
+        </td>
+      </tr>
+    <% }) %>
+  </tbody>
+</table>
+<%- include('../partials/footer') %>

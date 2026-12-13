@@ -19,6 +19,11 @@
       <a href="/tickets">Tickets</a>
       <a href="/tickets/new">Nouveau ticket</a>
 
+      <!-- Lien réservé aux administrateurs (la protection réelle est dans le routeur /admin) -->
+      <% if (locals.user.role === 'ADMIN') { %>
+        <a href="/admin/users">Comptes</a>
+      <% } %>
+
       <span class="user-info">
         <%= locals.user.email %>
         (<%= locals.user.role %>)
