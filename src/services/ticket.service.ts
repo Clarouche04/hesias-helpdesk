@@ -1,12 +1,11 @@
 import type { Prisma, Status } from '../generated/prisma/client.ts'
 import { prisma } from '../lib/prisma.ts'
-import { NotFoundError } from '../lib/errors.ts'
+import { ConflictError, NotFoundError } from '../lib/errors.ts'
 import { isStaff } from '../lib/permissions.ts'
 import type { AuthUser } from '../lib/permissions.ts'
 import type { CreateTicketInput } from '../schemas/ticket.schema.ts'
-import { assertTransition } from '../lib/ticket-lifecycle.ts'
-import { ConflictError } from '../lib/errors.ts' // à fusionner avec l'import de NotFoundError
-import { assertTake } from '../lib/ticket-lifecycle.ts' // à fusionner avec l'import de assertTransition
+import { assertTake, assertTransition } from '../lib/ticket-lifecycle.ts'
+import { emitTicketCreated, emitTicketUpdated } from '../lib/realtime.ts'
 
 // Champs affichés dans les listes. Explicite : on ne renvoie jamais un objet utilisateur entier
 // (on prend seulement l'email de l'auteur et de l'assigné, jamais le hash).
@@ -17,6 +16,7 @@ const ticketListSelect = {
   status: true,
   createdAt: true,
   updatedAt: true,
+  authorId: true, // sert au temps réel : savoir à qui envoyer la mise à jour
   author: { select: { email: true } },
   assignee: { select: { email: true } },
   // Nombre de commentaires, calculé par la base (pas de requête en plus)
@@ -27,7 +27,6 @@ const ticketListSelect = {
 const ticketDetailSelect = {
   ...ticketListSelect,
   description: true,
-  authorId: true,
   assigneeId: true, // nécessaire à canTake / assertTake
   comments: {
     orderBy: { createdAt: 'asc' },
@@ -40,11 +39,11 @@ const ticketDetailSelect = {
   },
 } satisfies Prisma.TicketSelect
 
-// Liste des tickets visibles par l'utilisateur, avec filtre facultatif sur le statut
 // Ordre de priorité : plus petit = plus urgent. On ne peut pas laisser la base trier,
 // car Prisma trie les enums comme du texte (BASSE, HAUTE, NORMALE), ce qui n'est pas l'ordre voulu.
 const PRIORITY_RANK = { HAUTE: 0, NORMALE: 1, BASSE: 2 } as const
 
+// Liste des tickets visibles par l'utilisateur, avec filtre facultatif sur le statut
 export async function listTickets(user: AuthUser, status?: Status) {
   const staff = isStaff(user)
   const where: Prisma.TicketWhereInput = {
@@ -88,11 +87,15 @@ export async function getTicket(user: AuthUser, id: number) {
 
 // Ouvre un ticket. L'auteur vient de la session, jamais du formulaire.
 export async function createTicket(user: AuthUser, input: CreateTicketInput) {
-  return prisma.ticket.create({
+  const ticket = await prisma.ticket.create({
     data: { ...input, authorId: user.id },
     select: ticketListSelect,
   })
+  // Prévient les techniciens connectés
+  emitTicketCreated(ticket)
+  return ticket
 }
+
 // Charge le minimum d'un ticket pour contrôler les droits, avec la règle de visibilité.
 // Utilisé avant chaque action (commenter, changer de statut) : même 404 que getTicket.
 export async function findAccessibleTicket(user: AuthUser, id: number) {
@@ -121,11 +124,15 @@ export async function changeStatus(user: AuthUser, id: number, to: Status) {
     throw new ConflictError("Le ticket vient d'être modifié, rechargez la page")
   }
 
-  return prisma.ticket.findUniqueOrThrow({
+  const updated = await prisma.ticket.findUniqueOrThrow({
     where: { id },
     select: ticketListSelect,
   })
+  // Prévient en direct les techniciens, l'auteur et ceux qui regardent ce ticket
+  emitTicketUpdated(updated)
+  return updated
 }
+
 // Prend un ticket en charge : il est assigné à l'utilisateur et passe EN_COURS
 export async function takeTicket(user: AuthUser, id: number) {
   const ticket = await findAccessibleTicket(user, id)
@@ -147,8 +154,10 @@ export async function takeTicket(user: AuthUser, id: number) {
     throw new ConflictError("Le ticket vient d'être modifié, rechargez la page")
   }
 
-  return prisma.ticket.findUniqueOrThrow({
+  const updated = await prisma.ticket.findUniqueOrThrow({
     where: { id },
     select: ticketListSelect,
   })
+  emitTicketUpdated(updated)
+  return updated
 }

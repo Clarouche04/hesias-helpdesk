@@ -1,62 +1,69 @@
 <%- include('../partials/header') %>
+<!-- data-id : lu par le script ticket-live.js -->
+<section id="ticket" data-id="<%= ticket.id %>">
 <h1>Ticket #<%= ticket.id %> : <%= ticket.title %></h1>
 
 <p>
-  Statut : <strong><%= ticket.status %></strong>
+  Statut : <strong id="ticket-status"><%= ticket.status %></strong>
   | Priorité : <%= ticket.priority %>
   | Auteur : <%= ticket.author.email %>
-  | Assigné à : <%= ticket.assignee ? ticket.assignee.email : 'personne' %>
+  | Assigné à : <span id="ticket-assignee"><%= ticket.assignee ? ticket.assignee.email : 'personne' %></span>
   | Créé le <%= ticket.createdAt.toLocaleString('fr-FR') %>
 </p>
 
 <h2>Description</h2>
-<!-- <%= %> échappe le HTML : un utilisateur ne peut pas injecter de script dans sa description -->
 <p style="white-space: pre-wrap"><%= ticket.description %></p>
 
-<!-- Actions : seulement celles que l'utilisateur a le droit d'utiliser -->
-<% if (canTake || statusActions.length > 0) { %>
-  <h2>Actions</h2>
+<!-- Le bloc existe toujours : le script le remplace quand le statut change -->
+<div id="actions">
+  <% if (canTake || statusActions.length > 0) { %>
+    <h2>Actions</h2>
 
-  <% if (canTake) { %>
-    <form action="/tickets/<%= ticket.id %>/take" method="post" style="display: inline">
-      <button type="submit"><%= ticket.assignee ? 'Reprendre ce ticket' : 'Prendre en charge' %></button>
-    </form>
-  <% } %>
+    <% if (canTake) { %>
+      <form action="/tickets/<%= ticket.id %>/take" method="post" style="display: inline">
+        <button type="submit"><%= ticket.assignee ? 'Reprendre ce ticket' : 'Prendre en charge' %></button>
+      </form>
+    <% } %>
 
-  <% const labels = { RESOLU: 'Marquer comme résolu', FERME: 'Fermer le ticket', OUVERT: 'Rouvrir le ticket' }; %>
-  <% statusActions.forEach((s) => { %>
-    <form action="/tickets/<%= ticket.id %>/status" method="post" style="display: inline">
-      <input type="hidden" name="status" value="<%= s %>" />
-      <button type="submit"><%= labels[s] %></button>
-    </form>
-  <% }) %>
-<% } %>
-
-<h2>Commentaires (<%= ticket.comments.length %>)</h2>
-<% if (ticket.comments.length === 0) { %>
-  <p>Aucun commentaire pour l'instant.</p>
-<% } else { %>
-  <ul>
-    <% ticket.comments.forEach((c) => { %>
-      <li>
-        <strong><%= c.author.email %></strong>
-        (<%= c.createdAt.toLocaleString('fr-FR') %>)
-        <p style="white-space: pre-wrap"><%= c.content %></p>
-      </li>
+    <% const labels = { RESOLU: 'Marquer comme résolu', FERME: 'Fermer le ticket', OUVERT: 'Rouvrir le ticket' }; %>
+    <% statusActions.forEach((s) => { %>
+      <form action="/tickets/<%= ticket.id %>/status" method="post" style="display: inline">
+        <input type="hidden" name="status" value="<%= s %>" />
+        <button type="submit"><%= labels[s] %></button>
+      </form>
     <% }) %>
-  </ul>
-<% } %>
+  <% } %>
+</div>
 
-<!-- Formulaire de commentaire : absent si le ticket est fermé -->
-<% if (canComment) { %>
-  <h3>Ajouter un commentaire</h3>
-  <form action="/tickets/<%= ticket.id %>/comments" method="post">
-    <textarea name="content" rows="4" maxlength="2000" required></textarea>
-    <button type="submit">Commenter</button>
-  </form>
-<% } else { %>
-  <p>Ce ticket est fermé : il ne peut plus être commenté.</p>
+<h2>Commentaires (<span id="comment-count"><%= ticket.comments.length %></span>)</h2>
+<% if (ticket.comments.length === 0) { %>
+  <p id="no-comments">Aucun commentaire pour l'instant.</p>
 <% } %>
+<ul id="comments">
+  <% ticket.comments.forEach((c) => { %>
+    <li data-id="<%= c.id %>">
+      <strong><%= c.author.email %></strong>
+      (<%= c.createdAt.toLocaleString('fr-FR') %>)
+      <p style="white-space: pre-wrap"><%= c.content %></p>
+    </li>
+  <% }) %>
+</ul>
+
+<div id="comment-form">
+  <% if (canComment) { %>
+    <h3>Ajouter un commentaire</h3>
+    <form action="/tickets/<%= ticket.id %>/comments" method="post">
+      <textarea name="content" rows="4" maxlength="2000" required></textarea>
+      <button type="submit">Commenter</button>
+    </form>
+  <% } else { %>
+    <p>Ce ticket est fermé : il ne peut plus être commenté.</p>
+  <% } %>
+</div>
 
 <a href="/tickets">Retour à la liste</a>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/ticket-live.js"></script>
 <%- include('../partials/footer') %>

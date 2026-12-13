@@ -1,7 +1,8 @@
 <%- include('../partials/header') %>
+<!-- data-filter : le statut filtré, lu par le script ticket-list-live.js -->
+<section id="tickets" data-filter="<%= status %>">
 <h1>Tickets</h1>
 
-<!-- Filtre par statut : un formulaire GET, le choix apparaît dans l'URL (?status=...) -->
 <form action="/tickets" method="get">
   <label>
     Statut
@@ -25,19 +26,23 @@
         <th>Assigné à</th><th>Commentaires</th><th>Créé le</th>
       </tr>
     </thead>
-    <tbody>
+    <tbody id="tickets-body">
       <% tickets.forEach((t) => { %>
-        <tr>
+        <tr data-id="<%= t.id %>">
           <td><%= t.id %></td>
           <td><a href="/tickets/<%= t.id %>"><%= t.title %></a></td>
           <td><%= t.priority %></td>
-          <td><%= t.status %></td>
-          <td><%= t.assignee ? t.assignee.email : '-' %></td>
-          <td><%= t._count.comments %></td>
+          <td class="cell-status"><%= t.status %></td>
+          <td class="cell-assignee"><%= t.assignee ? t.assignee.email : '-' %></td>
+          <td class="cell-comments"><%= t._count.comments %></td>
           <td><%= t.createdAt.toLocaleString('fr-FR') %></td>
         </tr>
       <% }) %>
     </tbody>
   </table>
 <% } %>
+</section>
+
+<script src="/socket.io/socket.io.js"></script>
+<script src="/js/ticket-list-live.js"></script>
 <%- include('../partials/footer') %>
