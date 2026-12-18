@@ -5,7 +5,7 @@ import { Role, Status, Priority } from '../src/generated/prisma/client.ts'
 import { prisma } from '../src/lib/prisma.ts'
 // Mot de passe commun aux comptes de démo
 // Ce n'est pas un secret : ce sont des comptes de démonstration.
-const DEMO_PASSWORD = 'Demo1234!'
+const DEMO_PASSWORD = 'Demon1234!'
 
 async function main() {
   // On vide les tables pour que le seed soit rejouable sans doublons.
